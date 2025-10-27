@@ -1413,7 +1413,7 @@ static int check_cert_crl(X509_STORE_CTX *ctx)
 static int get_verification_time(const X509_VERIFY_PARAM *vpm,
                                  int64_t *verification_time)
 {
-    if ((vpm != NULL && vpm->flags & X509_V_FLAG_USE_CHECK_TIME) != 0)
+    if (vpm != NULL && (vpm->flags & X509_V_FLAG_USE_CHECK_TIME) != 0)
         *verification_time = vpm->check_time;
     else
         *verification_time = (int64_t)time(NULL);
@@ -1450,7 +1450,7 @@ int ossl_x509_check_crl_time(X509_STORE_CTX *ctx, X509_CRL *crl, int notify)
             err = X509_V_ERR_ERROR_IN_CRL_NEXT_UPDATE_FIELD;
             if (!notify || !verify_cb_crl(ctx, err))
                 return 0;
-        } else if ((verification_time > next_update)
+        } else if (verification_time > next_update
                    /* Ignore expiration of base CRL is delta is valid */
                    && (ctx->current_crl_score & CRL_SCORE_TIME_DELTA) == 0) {
             err = X509_V_ERR_CRL_HAS_EXPIRED;

@@ -158,7 +158,7 @@ static AUTHORITY_KEYID *v2i_AUTHORITY_KEYID(X509V3_EXT_METHOD *method,
     }
     same_issuer = ctx->subject_cert == issuer_cert;
 
-    /* unless forced with "always", AKID is suppressed for self-signed certs */
+    /* unless forced with "always", AKID is optional */
     if (keyid != 0) {
         /*
          * prefer any pre-existing subject key identifier of the issuer cert

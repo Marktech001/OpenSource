@@ -94,14 +94,25 @@ int OSSL_FN_sub(OSSL_FN *r, const OSSL_FN *a, const OSSL_FN *b)
     OSSL_FN_ULONG borrow = bn_sub_words(rp, ap, bp, min);
 
     ap += min;
+    bp += min;
     rp += min;
 
-    /*
-     * Because we assume that 'a' is numerically larger than 'b', we
-     * assume that the rest of 'b' is zeroes.  This also assume that
-     * 'borrow' is zero.
-     */
-    for (size_t dif = rs - min; dif > 0; dif--, rp++) {
+    const OSSL_FN_ULONG *maxp = (a->dsize >= b->dsize) ? ap : bp;
+
+    /* "sign" borrow, depending on if maxp == ap or maxp == bp */
+    borrow *= (OSSL_FN_ULONG)((a->dsize >= b->dsize) ? 1 : -1);
+
+    /* calculate the result of borrowing from more significant limbs */
+    for (size_t dif = max - min; dif > 0; dif--, maxp++, rp++) {
+        OSSL_FN_ULONG t1 = *maxp;
+        OSSL_FN_ULONG t2 = (t1 - borrow) & OSSL_FN_MASK;
+
+        *rp = t2;
+        borrow &= (t1 == 0);
+    }
+
+    /* Finally, fill in the rest of the result array by borrowing from zeros */
+    for (size_t dif = rs - max; dif > 0; dif--, rp++) {
         OSSL_FN_ULONG t1 = 0;
         OSSL_FN_ULONG t2 = (t1 - borrow) & OSSL_FN_MASK;
 
